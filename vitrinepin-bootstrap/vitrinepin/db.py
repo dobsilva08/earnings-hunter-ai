@@ -3,8 +3,11 @@ from datetime import datetime, timezone
 from sqlalchemy import create_engine, String, Integer, DateTime, Text, Boolean, UniqueConstraint, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 from config import settings
-os.makedirs(os.path.dirname(settings.database_path) or '.', exist_ok=True)
-engine=create_engine(f'sqlite:///{settings.database_path}',future=True)
+if settings.database_url:
+ engine=create_engine(settings.database_url, future=True, pool_pre_ping=True)
+else:
+ os.makedirs(os.path.dirname(settings.database_path) or '.', exist_ok=True)
+ engine=create_engine(f'sqlite:///{settings.database_path}',future=True)
 SessionLocal=sessionmaker(bind=engine,expire_on_commit=False)
 class Base(DeclarativeBase): pass
 class Product(Base):
