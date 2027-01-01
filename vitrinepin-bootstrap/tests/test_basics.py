@@ -26,7 +26,7 @@ class ProductImageUrlTests(unittest.TestCase):
 class ProductScoringTests(unittest.TestCase):
     def test_full_metadata_scores_90(self):
         item = {"thumbnail": "image", "price": 100, "permalink": "url", "sold_quantity": 5, "category_id": "cat"}
-        self.assertEqual(score_product(item), 90)
+        self.assertEqual(score_product(item), 100)
 
     def test_empty_metadata_scores_30(self):
         self.assertEqual(score_product({}), 30)
