@@ -1,6 +1,7 @@
 import unittest
 from vitrinepin.affiliates import validate_affiliate_url
 from vitrinepin.scoring import score_product
+from vitrinepin.creative import _trusted_image_url
 
 class AffiliateValidationTests(unittest.TestCase):
     def test_official_domain_shape(self):
@@ -11,6 +12,16 @@ class AffiliateValidationTests(unittest.TestCase):
         self.assertFalse(validate_affiliate_url("http://mercadolivre.com.br/item"))
         self.assertFalse(validate_affiliate_url("https://mercadolivre.com.br.attacker.example/item"))
         self.assertFalse(validate_affiliate_url("https://example.com/item"))
+
+class ProductImageUrlTests(unittest.TestCase):
+    def test_accepts_trusted_https_image_host(self):
+        self.assertTrue(_trusted_image_url("https://http2.mlstatic.com/D_NQ_NP_123.webp"))
+
+    def test_rejects_untrusted_or_insecure_image_host(self):
+        self.assertFalse(_trusted_image_url("http://http2.mlstatic.com/image.jpg"))
+        self.assertFalse(_trusted_image_url("https://mlstatic.com.attacker.example/image.jpg"))
+        self.assertFalse(_trusted_image_url("https://example.com/image.jpg"))
+
 
 class ProductScoringTests(unittest.TestCase):
     def test_full_metadata_scores_90(self):
