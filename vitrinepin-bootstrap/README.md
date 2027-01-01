@@ -1,48 +1,13 @@
 # VitrinePin Autopilot
 
-Sistema local-first de marketing de afiliados para Pinterest + Mercado Livre.
+Pinterest + Mercado Livre affiliate automation for portable Windows use.
 
-## Configuracao
-- Perfil Pinterest: `vitrinepin08`
-- Monetizacao: Mercado Livre Afiliados
-- Categorias: todas
-- Meta: 5 Pins/dia
-- Fuso: America/Sao_Paulo
-- Execucao: Windows portatil + GitHub Actions
-- Publicacao: desativada por padrao ate validar OAuth, painel, links afiliados e permissao de publicacao publica.
+Configuration: Pinterest profile `vitrinepin08`, Mercado Livre Afiliados, all categories, five Pins/day, America/Sao_Paulo. Publishing defaults OFF until official affiliate links, Pinterest OAuth, board ID and public API permissions are validated.
 
-## Limite importante
-Links de afiliado devem ser gerados pelo fluxo oficial do programa e importados. O sistema nao inventa tracking e uma resposta HTTP 200 nao comprova comissao.
+Affiliate URLs must be created in the official Mercado Livre affiliate flow and imported. This project never fabricates tracking URLs. HTTP status alone cannot prove commission attribution.
 
-## Recursos
-- SQLite para produtos, Pins e logs.
-- Busca de produtos pelo endpoint de pesquisa da API Mercado Livre, com tratamento explicito de 403/429.
-- Importacao CSV de links oficiais de afiliado.
-- Pontuacao simples para priorizar produtos.
-- Criativos originais 1000x1500 com Pillow.
-- Cliente Pinterest API v5 com OAuth.
-- Dashboard Streamlit local.
-- Scripts Windows para instalacao e execucao.
+Windows: install Python 3.11+, run `install.bat`, configure `.env`, then run `run_dashboard.bat`.
 
-## Windows
-1. Instale Python 3.11+.
-2. Execute `install.bat`.
-3. Preencha .env com as credenciais apropriadas.
-4. Execute `run_dashboard.bat`.
+CLI: `python -m vitrinepin.cli init-db`; `collect --query ...`; `import-affiliates data/affiliate_links.csv`; `generate`; `publish --limit 5`.
 
-## CLI
-```bash
-python -m vitrinepin.cli init-db
-python -m vitrinepin.cli collect --query "organizacao cozinha"
-python -m vitrinepin.cli import-affiliates data/affiliate_links.csv
-python -m vitrinepin.cli generate
-python -m vitrinepin.cli publish --limit 5
-streamlit run app.py
-```
-
-## Seguranca
-- Sem scraping, bypass de bloqueios ou falsificacao de dados.
-- HTTP 403/429 interrompe a coleta e registra a causa.
-- Publicacao exige OAuth, board ID e link de afiliado importado.
-- GitHub Actions usa runners efemeros. O workflow inicializa e valida o pacote; nao faz publicacao automatica nem guarda banco entre execucoes. O banco local portatil e a fonte persistente ate configurar storage externo.
-- Verifique o nivel de acesso concedido pelo Pinterest Developer antes de esperar Pins publicos.
+No scraping or bypass of restrictions. Mercado Livre 403/429 stops collection. GitHub Actions runners are ephemeral; the initial workflow is only a safe scheduled bootstrap, not a persistent publishing service. Local SQLite remains the portable source of truth. Pinterest API access tier may limit public posting.
