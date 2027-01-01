@@ -65,7 +65,7 @@ def main():
         with SessionLocal() as db:
             products = db.scalars(select(Product).where(Product.score >= settings.min_score, Product.affiliate_url.is_not(None), Product.affiliate_validated.is_(True))).all()
             for product in products:
-                path, digest = make_pin(product.item_id, product.title, product.price or "")
+                path, digest = make_pin(product.item_id, product.title, product.price or "", product.image_url)
                 exists = db.scalar(select(Pin.id).where(Pin.item_id == product.item_id, Pin.creative_hash == digest))
                 if exists:
                     continue
