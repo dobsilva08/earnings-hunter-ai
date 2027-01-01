@@ -1,6 +1,7 @@
 import requests
 from sqlalchemy import select
 from .db import SessionLocal,Product,RunLog
+from .scoring import score_product
 from config import settings
 API='https://api.mercadolibre.com'
 def search_products(query:str,limit:int=30):
@@ -15,7 +16,12 @@ def search_products(query:str,limit:int=30):
    if not item_id: continue
    product=db.scalar(select(Product).where(Product.item_id==item_id))
    if product is None:
-    product=Product(item_id=item_id,title=item.get('title','')[:300],price=str(item.get('price','')),image_url=item.get('thumbnail'),permalink=item.get('permalink',''),category=item.get('category_id'),score=50); db.add(product)
+    product=Product(item_id=item_id,title=item.get('title','')[:300],price=str(item.get('price','')),image_url=item.get('thumbnail'),permalink=item.get('permalink',''),category=item.get('category_id'),score=score_product(item)); db.add(product)
+   else:
+    product.score=score_product(item)
+    product.image_url=item.get('thumbnail') or product.image_url
+    product.permalink=item.get('permalink') or product.permalink
+    product.price=str(item.get('price','')) if item.get('price') is not None else product.price
    ids.append(item_id)
   db.add(RunLog(level='INFO',message=f'{len(ids)} produtos coletados para {query!r}')); db.commit()
  return ids
