@@ -1,5 +1,9 @@
 name: VitrinePin Scheduled Validation
 on:
+  push:
+    paths:
+      - 'vitrinepin-bootstrap/**'
+      - '.github/workflows/vitrinepin-validation.yml'
   workflow_dispatch:
   schedule:
     - cron: "0 11 * * *" # 08:00 America/Sao_Paulo (UTC-3)
