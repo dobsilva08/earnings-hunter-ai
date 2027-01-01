@@ -14,4 +14,6 @@ class Settings:
     auto_publish: bool = os.getenv('AUTO_PUBLISH', 'false').lower() == 'true'
     min_score: int = int(os.getenv('MIN_PRODUCT_SCORE', '60'))
     database_path: str = os.getenv('DATABASE_PATH', 'data/vitrinepin.sqlite3')
+    database_url: str = os.getenv('DATABASE_URL', '')
+    product_queries: str = os.getenv('PRODUCT_QUERIES', 'organizacao cozinha,beleza casa,eletronicos utilidades')
 settings = Settings()
