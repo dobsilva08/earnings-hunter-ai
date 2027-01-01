@@ -1,6 +1,6 @@
 import os
 from datetime import datetime, timezone
-from sqlalchemy import create_engine, String, Integer, DateTime, Text, Boolean, UniqueConstraint
+from sqlalchemy import create_engine, String, Integer, DateTime, Text, Boolean, UniqueConstraint, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 from config import settings
 os.makedirs(os.path.dirname(settings.database_path) or '.', exist_ok=True)
@@ -31,6 +31,8 @@ class Pin(Base):
  creative_hash:Mapped[str]=mapped_column(String(64))
  status:Mapped[str]=mapped_column(String(30),default='draft')
  pinterest_pin_id:Mapped[str|None]=mapped_column(String(100),nullable=True)
+ publish_started_at:Mapped[datetime|None]=mapped_column(DateTime,nullable=True)
+ published_at:Mapped[datetime|None]=mapped_column(DateTime,nullable=True)
  created_at:Mapped[datetime]=mapped_column(DateTime,default=lambda:datetime.now(timezone.utc))
 class RunLog(Base):
  __tablename__='run_logs'
@@ -38,4 +40,12 @@ class RunLog(Base):
  level:Mapped[str]=mapped_column(String(20))
  message:Mapped[str]=mapped_column(Text)
  created_at:Mapped[datetime]=mapped_column(DateTime,default=lambda:datetime.now(timezone.utc))
-def init_db(): Base.metadata.create_all(engine)
+def init_db():
+ Base.metadata.create_all(engine)
+ # Lightweight SQLite migration for databases created by earlier releases.
+ columns={c['name'] for c in inspect(engine).get_columns('pins')}
+ with engine.begin() as conn:
+  if 'publish_started_at' not in columns:
+   conn.execute(text('ALTER TABLE pins ADD COLUMN publish_started_at DATETIME'))
+  if 'published_at' not in columns:
+   conn.execute(text('ALTER TABLE pins ADD COLUMN published_at DATETIME'))
