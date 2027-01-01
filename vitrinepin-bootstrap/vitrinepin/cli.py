@@ -29,6 +29,8 @@ def main():
     collect.add_argument("--limit", type=int, default=30)
     imp = sub.add_parser("import-affiliates")
     imp.add_argument("csv")
+    approve = sub.add_parser("approve-affiliates")
+    approve.add_argument("--confirm-official-links", action="store_true")
     sub.add_parser("generate")
     pub = sub.add_parser("publish")
     pub.add_argument("--limit", type=int, default=5)
@@ -43,6 +45,20 @@ def main():
     elif args.cmd == "import-affiliates":
         init_db()
         print(f"Links importados: {import_links(args.csv)}")
+    elif args.cmd == "approve-affiliates":
+        init_db()
+        if not args.confirm_official_links:
+            raise SystemExit("Acao bloqueada. Revise os links no painel do programa oficial e confirme com --confirm-official-links.")
+        approved = 0
+        with SessionLocal() as db:
+            products = db.scalars(select(Product).where(Product.affiliate_url.is_not(None))).all()
+            for product in products:
+                if validate_affiliate_url(product.affiliate_url):
+                    product.affiliate_validated = True
+                    approved += 1
+            db.add(RunLog(level="WARNING", message=f"{approved} links aprovados mediante confirmacao explicita de origem oficial pelo operador."))
+            db.commit()
+        print(f"Links aprovados: {approved}. Confirme que cada URL foi gerada pelo programa oficial de afiliados.")
     elif args.cmd == "generate":
         init_db()
         made = 0
