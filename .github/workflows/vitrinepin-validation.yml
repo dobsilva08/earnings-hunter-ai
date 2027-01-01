@@ -1,0 +1,32 @@
+name: VitrinePin Scheduled Validation
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 11 * * *" # 08:00 America/Sao_Paulo (UTC-3)
+permissions:
+  contents: read
+concurrency:
+  group: vitrinepin-validation
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vitrinepin-bootstrap
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Compile Python modules
+        run: python -m compileall -q .
+      - name: Initialize ephemeral test database
+        env:
+          DATABASE_PATH: data/ci-validation.sqlite3
+          AUTO_PUBLISH: "false"
+        run: python -m vitrinepin.cli init-db
+      - name: Verify safe publishing default
+        run: python -c "from config import settings; assert settings.auto_publish is False; print('Safe publishing default verified')"
